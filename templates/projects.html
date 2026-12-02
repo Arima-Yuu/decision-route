@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- スマホやPCなど、画面幅に合わせて表示しやすくする設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>プロジェクト一覧 | 判断航路</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+
+    <!-- google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+</head>
+<body class="projects-page">
+    <div class="projects-bg-movie">
+        <video src="/static/video/projects-bg-video.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <header class="site-header">
+
+        <!-- システム名 -->
+        <a href="/home" class="site-title">
+            <img src="../static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <!-- 画面遷移用ナビゲーション -->
+        <nav class="global-nav">
+
+            <!-- 判断ログ登録画面へのリンク -->
+            <!-- 現時点で登録画面が未作成の場合、このリンク先は後で作る -->
+            <a href="/decision-log-create-page">
+                <img src="../static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- 判断ログ一覧画面へのリンク -->
+            <a href="/decision-logs-page">
+                <img src="../static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト登録画面へのリンク -->
+            <a href="/project-create-page">
+                <img src="../static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト一覧画面へのリンク -->
+            <a href="/projects-page">
+                <img src="../static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        
+
+        </nav>
+    </header>
+    <main class="page">
+
+        <h1>プロジェクト一覧</h1>
+
+        <p id="projects-sub-title">判断ログを整理するためのプロジェクトを確認・選択できます。</p>
+        
+        <!-- =========================================================
+            検索エリア
+            ---------------------------------------------------------
+            プロジェクト名・概要に含まれる文字で一覧を絞り込む。
+        ========================================================== -->
+        <section class="search-section">
+            <input
+                type="text"
+                id="project-search"
+                placeholder="プロジェクト名・概要で検索 "
+            >
+
+            <p id="search-result-message"></p>
+        </section>
+        
+        <div id="project-list" class="project-list">
+            <!-- JavaScriptでここにプロジェクトを表示する -->
+        </div>
+
+
+    </main>
+
+    <script src="/static/js/projects.js"></script>
+</body>
+</html>

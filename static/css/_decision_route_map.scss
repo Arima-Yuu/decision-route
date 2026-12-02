@@ -1,0 +1,1280 @@
+/* =============================================================================
+   AI判断航路マップ画面 Google Map風
+============================================================================= */
+
+.decision-route-map-page {
+    font-family: "Noto Serif JP", serif;
+    min-height: 100vh;
+
+    color: #21312a;
+
+    .home-bg-movie {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+
+        overflow: hidden;
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        &::after {
+            content: "";
+
+            position: fixed;
+            inset: 0;
+
+            background-color: rgba(236, 241, 236, 0.68);
+            backdrop-filter: blur(2px);
+        }
+    }
+}
+
+.decision-route-map-main {
+    position: relative;
+    z-index: 1;
+
+    width: min(1400px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 50px 0 70px;
+}
+
+/* =============================================================================
+   上部説明
+============================================================================= */
+
+.route-map-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+
+    margin-bottom: 22px;
+    padding: 24px 30px;
+
+    border-radius: 12px;
+    border: 1px solid rgba(33, 49, 42, 0.18);
+
+    background-color: rgba(255, 255, 255, 0.88);
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+    .route-map-label {
+        margin: 0 0 6px;
+
+        color: #55705f;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+    }
+
+    h2 {
+        margin: 0 0 10px;
+
+        color: #21312a;
+        font-size: 32px;
+        line-height: 1.4;
+        letter-spacing: 0.08em;
+    }
+
+    p {
+        max-width: 720px;
+        margin: 0;
+
+        color: #444;
+        font-size: 15px;
+        line-height: 1.8;
+        letter-spacing: 0.04em;
+    }
+}
+
+#generate-route-map-button {
+    flex-shrink: 0;
+
+    min-width: 190px;
+    padding: 12px 28px;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #21312a;
+
+    color: #fff;
+    font-family: "Noto Serif JP", serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+
+    transition:
+        background-color 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
+
+    &:hover {
+        background-color: #31493e;
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(0, 0, 0, 0.26);
+    }
+
+    &:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        transform: none;
+    }
+}
+
+/* =============================================================================
+   MAPアプリ本体
+============================================================================= */
+
+.route-map-app {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+
+    min-height: 680px;
+    align-items: start;
+}
+
+/* =============================================================================
+   左パネル
+============================================================================= */
+
+.route-map-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    max-height: 730px;
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    padding: 22px;
+
+    border-radius: 12px;
+    border: 1px solid rgba(33, 49, 42, 0.18);
+
+    background-color: rgba(255, 255, 255, 0.92);
+
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+}
+
+.route-map-sidebar-header {
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid rgba(33, 49, 42, 0.12);
+
+    .route-map-sidebar-label {
+        margin: 0 0 8px;
+
+        color: #55705f;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+    }
+
+    h3 {
+        margin: 0 0 10px;
+
+        color: #21312a;
+        font-size: 24px;
+        letter-spacing: 0.06em;
+    }
+
+    #route-map-message {
+        margin: 0;
+
+        color: #555;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+}
+
+.route-map-legend {
+    padding: 16px;
+
+    border-radius: 18px;
+
+    background-color: rgba(235, 241, 236, 0.86);
+
+    h4 {
+        margin: 0 0 12px;
+
+        color: #21312a;
+        font-size: 15px;
+        letter-spacing: 0.06em;
+    }
+
+    ul {
+        display: grid;
+        gap: 10px;
+
+        margin: 0;
+        padding: 0;
+
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+
+        color: #444;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+    }
+}
+
+.legend-dot {
+    display: inline-block;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    background-color: #21312a;
+}
+
+.legend-normal {
+    background-color: #21312a;
+}
+
+.legend-hesitation {
+    background-color: #a77a2f;
+}
+
+.legend-next-action {
+    background-color: #2f6f5d;
+}
+
+.legend-risk {
+    background-color: #9b3f32;
+}
+
+.legend-low-satisfaction {
+    background-color: #675075;
+}
+
+.route-map-list {
+    display: grid;
+    gap: 10px;
+
+    overflow-y: auto;
+
+    padding-right: 4px;
+}
+
+.route-map-list-empty {
+    margin: 0;
+    padding: 18px;
+
+    border-radius: 16px;
+
+    background-color: rgba(255, 255, 255, 0.8);
+
+    color: #666;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.route-map-list-item {
+    width: 100%;
+
+    border: 1px solid rgba(33, 49, 42, 0.1);
+
+    text-align: left;
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        border-color 0.2s,
+        background-color 0.2s;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px 14px;
+
+    border-radius: 16px;
+
+    background-color: rgba(255, 255, 255, 0.86);
+
+    border: 1px solid rgba(33, 49, 42, 0.1);
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+
+    &:hover {
+        transform: translateX(4px);
+
+        border-color: rgba(33, 49, 42, 0.28);
+
+        background-color: rgba(255, 255, 255, 0.96);
+
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    &.is-active {
+        border-color: rgba(47, 111, 93, 0.65);
+
+        background-color: rgba(237, 247, 242, 0.98);
+
+        box-shadow: 0 7px 18px rgba(47, 111, 93, 0.22);
+
+        .route-map-list-number {
+            background-color: #2f6f5d;
+        }
+    }
+    .route-map-list-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        width: 30px;
+        height: 30px;
+
+        border-radius: 50%;
+
+        background-color: #21312a;
+
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0 0 4px;
+
+        color: #55705f;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    h4 {
+        margin: 0;
+
+        color: #21312a;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+/* =============================================================================
+    MAPキャンバス
+============================================================================= */
+
+.route-map-canvas-section {
+    position: relative;
+
+    height: 730px;
+    min-height: 730px;
+    align-self: start;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+
+    background-color: rgba(255, 255, 255, 0.24);
+
+    box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(33, 49, 42, 0.35) rgba(255, 255, 255, 0.3);
+
+    &::-webkit-scrollbar {
+        height: 10px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background-color: rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: rgba(33, 49, 42, 0.36);
+        border-radius: 999px;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(33, 49, 42, 0.5);
+    }
+}
+
+.route-map-canvas-scroll {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(33, 49, 42, 0.35) rgba(255, 255, 255, 0.3);
+
+    &::-webkit-scrollbar {
+        height: 10px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background-color: rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: rgba(33, 49, 42, 0.36);
+        border-radius: 999px;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(33, 49, 42, 0.5);
+    }
+}
+.route-map-toolbar {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+
+    width: 660px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 16px;
+
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+
+    background-color: rgba(255, 255, 255, 0.72);
+
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+
+    div {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+
+        color: #21312a;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    p {
+        margin: 0;
+
+        color: rgba(33, 49, 42, 0.64);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+    }
+}
+
+.map-toolbar-dot {
+    display: inline-block;
+
+    width: 11px;
+    height: 11px;
+
+    border-radius: 50%;
+
+    background-color: #2f6f5d;
+}
+
+#map-toolbar-msg{
+    font-weight: 300;
+}
+
+.route-map-canvas {
+    position: relative;
+
+    width: 100%;
+    min-width: 1550px;
+    height: 100%;
+    min-height: 100%;
+
+    overflow: hidden;
+
+    border-radius: 0 0 26px 26px;
+
+
+    backdrop-filter: blur(8px) saturate(1.12);
+    -webkit-backdrop-filter: blur(8px) saturate(1.12);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -24px 60px rgba(33, 49, 42, 0.08);
+}
+
+.map-grid-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    opacity: 0.82;
+
+    &::after {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        background:
+            radial-gradient(
+                circle at center,
+                transparent 0 52%,
+                rgba(33, 49, 42, 0.08) 100%
+            );
+
+        pointer-events: none;
+    }
+}
+
+.route-map-empty-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 4;
+
+    width: min(520px, calc(100% - 48px));
+    margin: 0;
+    padding: 26px 28px;
+
+    transform: translate(-50%, -50%);
+
+    border-radius: 20px;
+    border: 1px dashed rgba(33, 49, 42, 0.35);
+
+    background-color: rgba(255, 255, 255, 0.92);
+
+    color: #555;
+    text-align: center;
+    line-height: 1.8;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* =============================================================================
+   航路線
+============================================================================= */
+
+.route-map-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+}
+
+.route-map-path {
+    fill: none;
+
+    stroke: rgba(243, 243, 243, 0.558);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+    stroke-dasharray: none;
+
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+/* =============================================================================
+   MAPピン
+============================================================================= */
+
+.map-node {
+    position: absolute;
+    z-index: 3;
+
+    width: 300px;
+
+    --node-x-shift: -190px;
+    --node-y-shift: -170px;
+
+    transform: translate(var(--node-x-shift), var(--node-y-shift));
+
+    transition:
+        transform 0.25s,
+        filter 0.25s,
+        z-index 0.25s;
+
+    &.is-active {
+        z-index: 10;
+
+        transform: translate(var(--node-x-shift), var(--node-y-shift)) scale(1.08);
+
+        filter: drop-shadow(0 12px 22px rgba(47, 111, 93, 0.38));
+
+        .map-pin {
+            animation: mapPinBounce 0.55s ease;
+        }
+
+    }
+}
+
+@keyframes mapPinBounce {
+    0% {
+        transform: rotate(-45deg) translateY(0);
+    }
+
+    35% {
+        transform: rotate(-45deg) translateY(-8px);
+    }
+
+    100% {
+        transform: rotate(-45deg) translateY(0);
+    }
+}
+
+.map-pin {
+    position: relative;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    margin-left: 3px;
+
+    border-radius: 50% 50% 50% 0;
+
+    background-color: #21312a;
+
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+
+    transform: rotate(-45deg);
+
+    box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+    span {
+        transform: rotate(45deg);
+    }
+}
+
+.map-node-circle{
+    background-color: #ffffff77;
+    padding: 30px;
+    border: 2px solid #ffffff7a;
+    border-radius: 3px;
+}
+
+.map-node-card {
+    width: 300px;
+    margin-top: 8px;
+    padding: 14px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 16px;
+
+    background-color: rgba(255, 255, 255, 0.92);
+
+    border: 1px solid rgba(33, 49, 42, 0.14);
+
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+
+    .map-node-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+
+        margin-bottom: 8px;
+    }
+
+    .map-node-type {
+        flex-shrink: 0;
+
+        padding: 3px 9px;
+
+        border-radius: 999px;
+
+        background-color: rgba(33, 49, 42, 0.1);
+
+        color: #21312a;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+    }
+
+    .map-node-id {
+        flex-shrink: 0;
+
+        color: #777;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    h3 {
+        margin: 0 0 7px;
+
+        color: #21312a;
+        font-size: 15px;
+        line-height: 1.45;
+        letter-spacing: 0.04em;
+
+        // タイトルは折り返しOK
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+
+    p {
+        margin: 0;
+
+        color: #555;
+        font-size: 12px;
+        line-height: 1.55;
+
+        // 本文が長すぎる場合は2行で省略
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+
+        overflow: hidden;
+    }
+}
+
+/* 分類別ピン色 */
+.map-node-hesitation .map-pin {
+    background-color: #a77a2f;
+}
+
+.map-node-next_action .map-pin {
+    background-color: #2f6f5d;
+}
+
+.map-node-risk .map-pin {
+    background-color: #9b3f32;
+}
+
+.map-node-low_satisfaction .map-pin {
+    background-color: #675075;
+}
+
+
+
+/* =============================================================================
+   AI生成中ロード画面
+============================================================================= */
+
+.route-map-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background-color: rgba(236, 241, 236, 0.48);
+
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.25s ease;
+
+    &.is-active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.route-map-loading-card {
+    width: min(420px, 100%);
+    padding: 34px 30px;
+
+    box-sizing: border-box;
+
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.58);
+
+    background-color: #ffffff47;
+
+    text-align: center;
+
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+.route-map-loading-spinner {
+    width: 54px;
+    height: 54px;
+
+    margin: 0 auto 18px;
+
+    border: 4px solid rgba(33, 49, 42, 0.14);
+    border-top-color: #21312a;
+    border-radius: 50%;
+
+    animation: routeMapLoadingSpin 0.9s linear infinite;
+}
+
+.route-map-loading-label {
+    margin: 0 0 10px;
+
+    color: #21312a;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.route-map-loading-text {
+    margin: 0;
+
+    color: #555;
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+}
+
+@keyframes routeMapLoadingSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =============================================================================
+   判断傾向ダッシュボード
+============================================================================= */
+
+.route-map-trend-section {
+    display: grid;
+    gap: 14px;
+
+    padding: 16px;
+
+    border-radius: 18px;
+    border: 1px solid rgba(33, 49, 42, 0.14);
+
+    background-color: rgba(255, 255, 255, 0.7);
+
+    box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+    .trend-section-header {
+        h4 {
+            margin: 0 0 8px;
+
+            color: #21312a;
+            font-size: 15px;
+            letter-spacing: 0.08em;
+        }
+
+        p {
+            margin: 0;
+
+            color: #555;
+            font-size: 12px;
+            line-height: 1.7;
+            letter-spacing: 0.04em;
+        }
+    }
+
+    .trend-block {
+        display: grid;
+        gap: 8px;
+
+        h5 {
+            margin: 0;
+
+            color: #55705f;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+    }
+
+    .trend-chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .trend-chip {
+        display: inline-flex;
+        align-items: center;
+
+        max-width: 100%;
+
+        padding: 5px 9px;
+
+        border-radius: 999px;
+
+        background-color: rgba(47, 111, 93, 0.11);
+
+        color: #2f6f5d;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.04em;
+
+        overflow-wrap: anywhere;
+    }
+
+    .trend-text-list {
+        display: grid;
+        gap: 6px;
+
+        margin: 0;
+        padding-left: 1.2em;
+
+        color: #555;
+        font-size: 12px;
+        line-height: 1.65;
+        letter-spacing: 0.04em;
+    }
+
+    .trend-empty-text {
+        color: rgba(33, 49, 42, 0.48);
+        font-size: 12px;
+    }
+}
+
+/* =============================================================================
+   判断MAP：クリックできることを示すhover
+============================================================================= */
+
+.map-node {
+    cursor: pointer;
+
+    .map-node-circle {
+        position: relative;
+
+        transition:
+            transform 0.22s ease,
+            box-shadow 0.22s ease,
+            border-color 0.22s ease,
+            background-color 0.22s ease;
+    }
+
+    &:hover {
+        z-index: 20;
+
+        .map-node-circle {
+            transform: translateY(-4px);
+            border-color: rgba(47, 111, 93, 0.48);
+            box-shadow:
+                0 12px 26px rgba(47, 111, 93, 0.22),
+                0 0 0 4px rgba(47, 111, 93, 0.1);
+            background-color: rgba(255, 255, 255, 0.96);
+        }
+
+        .map-node-click-hint {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .map-pin {
+            transform: translateY(-3px) scale(1.04);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        .map-node-circle {
+            box-shadow:
+                0 12px 26px rgba(47, 111, 93, 0.24),
+                0 0 0 4px rgba(47, 111, 93, 0.16);
+        }
+    }
+}
+
+.map-node-click-hint {
+    display: inline-flex;
+    align-items: center;
+
+    margin-top: 8px;
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background-color: rgba(47, 111, 93, 0.1);
+
+    color: #2f6f5d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+
+    opacity: 0;
+    transform: translateY(4px);
+
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* =============================================================================
+   判断MAP：中央詳細ポップアップ
+============================================================================= */
+
+.map-node-detail-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: grid;
+    place-items: center;
+
+    padding: 24px;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.22s ease;
+
+    &.is-open {
+        opacity: 1;
+        pointer-events: auto;
+
+        .map-node-detail-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+}
+
+.map-node-detail-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background-color: rgba(18, 25, 22, 0.38);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.map-node-detail-card {
+    position: relative;
+    z-index: 1;
+
+    width: min(600px, calc(100vw - 40px));
+    max-height: min(720px, calc(100vh - 48px));
+    overflow-y: auto;
+
+    padding: 26px 28px 28px;
+
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.96),
+            rgba(242, 247, 243, 0.94)
+        );
+
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+
+    transition:
+        opacity 0.22s ease,
+        transform 0.28s cubic-bezier(0.18, 1.35, 0.32, 1);
+
+    box-sizing: border-box;
+}
+
+.map-node-detail-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: rgba(33, 49, 42, 0.08);
+
+    color: #21312a;
+    font-size: 22px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+
+    &:hover {
+        background-color: #21312a;
+        color: #fff;
+        transform: rotate(90deg);
+    }
+}
+
+.map-node-detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+
+    padding-right: 44px;
+    margin-bottom: 14px;
+
+    > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+}
+
+.map-node-detail-type,
+.map-node-detail-theme {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 10px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+}
+
+.map-node-detail-type {
+    background-color: rgba(47, 111, 93, 0.12);
+    color: #2f6f5d;
+}
+
+.map-node-detail-theme {
+    margin: 0;
+
+    background-color: rgba(33, 49, 42, 0.08);
+    color: #21312a;
+}
+
+.map-node-detail-id {
+    color: rgba(33, 49, 42, 0.52);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+#map-node-detail-title {
+    margin: 0 0 10px;
+
+    color: #21312a;
+    font-size: 22px;
+    line-height: 1.55;
+    letter-spacing: 0.05em;
+}
+
+.map-node-detail-summary {
+    margin: 0 0 20px;
+
+    color: #555;
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+}
+
+.map-node-detail-info {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 10px 14px;
+
+    margin: 0;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(33, 49, 42, 0.12);
+
+    dt {
+        color: rgba(33, 49, 42, 0.64);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+        letter-spacing: 0.05em;
+    }
+
+    dd {
+        margin: 0;
+
+        color: #3f4742;
+        font-size: 13px;
+        line-height: 1.8;
+        letter-spacing: 0.04em;
+
+        overflow-wrap: anywhere;
+    }
+
+    #modal-satisfaction-level {
+    color: #8a641f;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+}
+}

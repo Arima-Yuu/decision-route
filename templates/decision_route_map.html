@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI判断航路マップ | 判断航路</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+</head>
+
+<body class="decision-route-map-page">
+
+    <div class="home-bg-movie">
+        <video src="/static/video/home-bg-video.mp4" autoplay muted loop playsinline></video>
+    </div>
+
+    <header class="site-header">
+        <a href="/home" class="site-title">
+            <img src="../static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <nav class="global-nav">
+            <a href="/decision-log-create-page">
+                <img src="../static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <a href="/decision-logs-page">
+                <img src="../static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <a href="/project-create-page">
+                <img src="../static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <a href="/projects-page">
+                <img src="../static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        </nav>
+    </header>
+
+    <main class="decision-route-map-main">
+
+        <section class="route-map-hero">
+            <div>
+
+                <h2>判断MAP</h2>
+
+                <p>
+                    登録された判断ログをAIが分析し、判断同士のつながりを地図のように可視化します。
+                    <br>決定・迷い・次の行動を、航路上の地点として確認できます。
+                </p>
+            </div>
+
+            <button type="button" id="generate-route-map-button">
+                AIで航路を生成
+            </button>
+        </section>
+
+        <section class="route-map-app">
+
+            <!-- 左側：情報パネル -->
+            <aside class="route-map-sidebar">
+                <div class="route-map-sidebar-header">
+                    <h3>航路情報</h3>
+                    <p id="route-map-message">
+                        AIで航路を生成すると、<br>こちらに判断の概要が表示されます。
+                    </p>
+                </div>
+
+                <div class="route-map-legend">
+                    <h4>地点タイプ</h4>
+
+                    <ul>
+                        <li><span class="legend-dot legend-normal"></span>通過点</li>
+                        <li><span class="legend-dot legend-hesitation"></span>分岐点</li>
+                        <li><span class="legend-dot legend-next-action"></span>次の航路</li>
+                        <li><span class="legend-dot legend-risk"></span>警戒地点</li>
+                        <li><span class="legend-dot legend-low-satisfaction"></span>再検討地点</li>
+                    </ul>
+                </div>
+
+                <section class="route-map-trend-section">
+                    <div class="trend-section-header">
+                        <h4>判断傾向</h4>
+                        <p id="route-map-trend-summary">
+                            AIで航路を生成すると、判断ログ全体の傾向が表示されます。
+                        </p>
+                    </div>
+
+                    <div class="trend-block">
+                        <h5>よく出るテーマ</h5>
+                        <div id="route-map-theme-list" class="trend-chip-list">
+                            <span class="trend-empty-text">未生成</span>
+                        </div>
+                    </div>
+
+                    <div class="trend-block">
+                        <h5>よく出る迷い</h5>
+                        <ul id="route-map-hesitation-list" class="trend-text-list">
+                            <li>未生成</li>
+                        </ul>
+                    </div>
+
+                    <div class="trend-block">
+                        <h5>重視していること</h5>
+                        <div id="route-map-value-list" class="trend-chip-list">
+                            <span class="trend-empty-text">未生成</span>
+                        </div>
+                    </div>
+
+                    <div class="trend-block">
+                        <h5>次に意識すると良いこと</h5>
+                        <ul id="route-map-next-focus-list" class="trend-text-list">
+                            <li>未生成</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <div id="route-map-list" class="route-map-list">
+                    <p class="route-map-list-empty">
+                        まだ航路は生成されていません。
+                    </p>
+                </div>
+            </aside>
+
+            <!-- 右側：地図キャンバス -->
+            <section class="route-map-canvas-section">
+                <div class="route-map-toolbar">
+                    <div>
+                        <span class="map-toolbar-dot"></span>
+                        <span>by OpenLLM Analysis</span>
+                        <span id="map-toolbar-msg">　｢AIで航路を生成」を押すと、判断ログがマップ上に表示されます。</span>
+                    </div>
+
+                </div>
+
+                <div class="route-map-canvas-scroll">
+                    <div id="route-map-container" class="route-map-container route-map-canvas"></div>
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <!-- =================================================
+        判断ノード詳細ポップアップ
+    ================================================== -->
+    <div id="map-node-detail-modal" class="map-node-detail-modal" hidden>
+        <div class="map-node-detail-backdrop" id="map-node-detail-backdrop"></div>
+
+        <section class="map-node-detail-card" role="dialog" aria-modal="true" aria-labelledby="map-node-detail-title">
+            <button type="button" id="map-node-detail-close" class="map-node-detail-close" aria-label="閉じる">
+                ×
+            </button>
+
+            <div class="map-node-detail-header">
+                <div>
+                    <span id="map-node-detail-type" class="map-node-detail-type">通過点</span>
+                    <span id="map-node-detail-id" class="map-node-detail-id">LOG-</span>
+                </div>
+
+                <p id="map-node-detail-theme" class="map-node-detail-theme">未分類</p>
+            </div>
+
+            <h3 id="map-node-detail-title">判断タイトル</h3>
+
+            <p id="map-node-detail-summary" class="map-node-detail-summary"></p>
+
+            <dl class="map-node-detail-info">
+                <dt>何を決めたか</dt>
+                <dd id="modal-decision-content"></dd>
+
+                <dt>理由</dt>
+                <dd id="modal-decision-reason"></dd>
+
+                <dt>迷い</dt>
+                <dd id="modal-hesitation-text"></dd>
+
+                <dt>次の行動</dt>
+                <dd id="modal-next-action-text"></dd>
+
+                <dt>納得度</dt>
+                <dd id="modal-satisfaction-level"></dd>
+            </dl>
+        </section>
+    </div>
+    <!-- =================================================
+        AI生成中ロード画面
+    ================================================== -->
+    <div id="route-map-loading" class="route-map-loading" hidden>
+        <div class="route-map-loading-card">
+            <div class="route-map-loading-spinner"></div>
+
+            <p class="route-map-loading-label">判断MAP生成中</p>
+
+            <p class="route-map-loading-text">
+                OpenLLMが判断ログを分析し、<br>航路マップを作成しています。
+            </p>
+        </div>
+    </div>
+
+    <script src="/static/js/decision_route_map.js"></script>
+</body>
+</html>

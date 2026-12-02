@@ -1,0 +1,551 @@
+// ==========================================================================================
+// ホーム画面
+// ==========================================================================================
+
+.home-page {
+    position: relative;
+
+    min-height: 100vh;
+
+    color: #3e3e3e;
+    font-family: "Noto Serif JP", serif;
+
+    // ======================================================================================
+    // 1枚目背景動画
+    // ======================================================================================
+    .home-bg-movie {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1;
+
+        width: 100%;
+        height: 100vh;
+
+        overflow: hidden;
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            opacity: 0.3;
+        }
+    }
+
+    // ======================================================================================
+    // メインコンテンツ
+    // ======================================================================================
+    .home-main {
+        font-family: "Noto Serif JP", serif;
+
+        // ==================================================================================
+        // ファーストビュー
+        // ==================================================================================
+        .home-hero {
+            position: relative;
+
+            width: 100%;
+            height: calc(100vh - 100px);
+
+            color: #3e3e3e;
+            font-family: "Klee One", cursive;
+            font-weight: 400;
+            font-style: normal;
+
+            // ------------------------------------------------------------------------------
+            // メインビジュアル画像
+            // ------------------------------------------------------------------------------
+            .home-main-visual {
+                position: absolute;
+                bottom: 60px;
+                left: 50%;
+                z-index: 1;
+
+                margin: 0;
+
+                text-align: center;
+
+                transform: translateX(-48%);
+
+                img {
+                    display: block;
+
+                    width: 1100px;
+                    min-width: 100%;
+                    height: auto;
+                }
+            }
+
+            // ------------------------------------------------------------------------------
+            // READ MORE ボタン
+            // ------------------------------------------------------------------------------
+            .read-more {
+                position: absolute;
+                bottom: 60px;
+                left: 50%;
+                z-index: 5;
+
+                padding: 0.4rem 1rem;
+                border-radius: 20px;
+
+                background-color: rgba(255, 255, 255, 0.597);
+
+                color: #3e3e3e;
+                font-size: 14px;
+                text-decoration: none;
+
+                transform: translateX(-50%) scale(1);
+
+                transition: 0.3s;
+
+                &:hover {
+                    background-color: #fff;
+
+                    transform: translateX(-50%) scale(1.1);
+                }
+            }
+
+            // ------------------------------------------------------------------------------
+            // 下向き三角
+            // ------------------------------------------------------------------------------
+            #down-point-triangle {
+                position: absolute;
+                bottom: 42px;
+                left: 50%;
+
+                margin: 0;
+
+                color: #fff;
+                font-size: 13px;
+
+                opacity: 0.7;
+
+                transform: translateX(-50%);
+            }
+
+            // ------------------------------------------------------------------------------
+            // ホーム画面キャッチコピー
+            // ------------------------------------------------------------------------------
+            #home-title {
+                position: absolute;
+                bottom: 20px;
+                left: 50%;
+                z-index: 2;
+
+                width: 0;
+                margin: 0;
+
+                overflow: hidden;
+
+                border-right: 1px solid #3e3e3e;
+
+                font-family: "Klee One", cursive;
+                text-align: center;
+                white-space: nowrap;
+
+                transform: translateX(-50%);
+
+                animation:
+                    typing 4s steps(31, end) forwards,
+                    cursor-blink 0.8s step-end infinite;
+            }
+        }
+
+        // ==================================================================================
+        // AI判断航路マップ入口
+        // ==================================================================================
+        .home-ai-route-section {
+            position: relative;
+            z-index: 2;
+
+            width: 100%;
+
+            padding: 70px 20px 80px;
+
+            box-sizing: border-box;
+
+
+            .home-ai-route-map-link {
+                width: min(760px, 100%);
+
+                margin: 0 auto;
+                padding: 30px 36px;
+
+                box-sizing: border-box;
+
+                border: 1px solid rgba(255, 255, 255, 0.55);
+                border-radius: 24px;
+
+                background-color: rgba(255, 255, 255, 0.76);
+
+                text-align: center;
+
+                box-shadow:
+                    0 10px 26px rgba(0, 0, 0, 0.16),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+
+                .home-ai-route-map-label {
+                    margin: 0 0 8px;
+
+                    color: #55705f;
+                    font-size: 13px;
+                    font-weight: 700;
+                    letter-spacing: 0.16em;
+                }
+
+                h2 {
+                    margin: 0 0 12px;
+
+                    color: #21312a;
+                    font-size: 28px;
+                    font-weight: 700;
+                    letter-spacing: 0.08em;
+                }
+
+                p {
+                    margin: 0 0 18px;
+
+                    color: #444;
+                    font-size: 15px;
+                    line-height: 1.8;
+                    letter-spacing: 0.04em;
+                }
+
+                a {
+                    display: inline-block;
+
+                    padding: 10px 28px;
+
+                    border-radius: 999px;
+
+                    background-color: #21312a;
+
+                    color: #fff;
+                    text-decoration: none;
+                    font-size: 15px;
+                    font-weight: 700;
+                    letter-spacing: 0.06em;
+
+                    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+
+                    transition:
+                        background-color 0.2s,
+                        transform 0.2s,
+                        box-shadow 0.2s;
+
+                    &:hover {
+                        background-color: #31493e;
+
+                        transform: translateY(-2px);
+
+                        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.26);
+                    }
+                }
+            }
+        }
+        // ==================================================================================
+        // 現在の状況・直近の判断ログ
+        // ==================================================================================
+        .home-summary {
+            width: 100%;
+            min-height: 100vh;
+
+            margin-top: 0;
+            padding: 80px 60px;
+
+            box-sizing: border-box;
+
+            overflow: visible;
+
+            background-image: url("../images/home_bg_box2.png");
+            background-repeat: no-repeat;
+            background-position: left bottom;
+            background-size: cover;
+
+            // ------------------------------------------------------------------------------
+            // セクション見出し
+            // ------------------------------------------------------------------------------
+            > h2 {
+                margin: 0 0 40px 100px;
+
+                color: #fff;
+                font-size: 26px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+            }
+
+            // ------------------------------------------------------------------------------
+            // 件数カード一覧
+            // ------------------------------------------------------------------------------
+            .summary-list {
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+
+                width: 100%;
+
+                .summary-card {
+                    position: relative;
+
+                    width: 220px;
+                    height: 220px;
+
+                    overflow: hidden;
+
+                    border-radius: 10px;
+
+                    background-color: rgba(217, 217, 217, 0.55);
+
+                    text-align: center;
+
+                    p {
+                        position: relative;
+
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+
+                        width: 130px;
+                        height: 130px;
+
+                        margin: 20px auto;
+
+                        overflow: hidden;
+
+                        border: 4px solid transparent;
+                        border-radius: 50%;
+
+                        background:
+                            linear-gradient(#ecfff7, #ecfff7) padding-box,
+                            linear-gradient(90deg, #113320, #c2ffb4 51%, #268d7c) border-box;
+
+                        color: #515151;
+                        font-size: 40px;
+                        font-weight: 500;
+
+                        span {
+                            margin-right: 4px;
+
+                            font-size: 28px;
+                            font-weight: 700;
+                        }
+                    }
+
+                    h3 {
+                        position: absolute;
+                        bottom: 0;
+                        left: 0;
+
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+
+                        width: 100%;
+                        height: 35px;
+
+                        margin: 0;
+
+                        background-image: linear-gradient(90deg, #ffffff, #828282);
+
+                        color: #333;
+                        font-size: 16px;
+                        font-weight: 400;
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------------------------
+            // 直近の判断ログ
+            // ------------------------------------------------------------------------------
+            .recent-logs-section {
+                position: relative;
+
+                width: 86%;
+                max-width: 1180px;
+
+                margin: 90px auto 0;
+
+                h2 {
+                    background-image: linear-gradient(90deg, #ffffff, #828282);
+                    
+                    border-bottom: none;
+                    position: absolute;
+                    top: -37px;
+                    left: 0px;
+                    z-index: 0;
+
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+
+                    padding:7px 30px;
+
+                    margin: 0;
+
+                    border-radius: 3px;
+
+                    color: #000000c0;
+                    font-size: 16px;
+                    font-weight: 400;
+
+                }
+
+                .recent-decision-logs {
+                    width: 100%;
+
+                    margin-top: -1px;
+
+                    overflow: hidden;
+
+                    background-color: rgba(255, 255, 255, 0.58);
+
+                    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.35);
+                }
+            }
+        }
+    }
+
+    // ======================================================================================
+    // 直近の判断ログテーブル
+    // ======================================================================================
+    .recent-log-table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        background-color: rgba(255, 255, 255, 0.45);
+
+        th,
+        td {
+            padding: 14px 24px;
+
+            border: 1px solid rgba(255, 255, 255, 0.8);
+
+            color: #333;
+            font-size: 16px;
+            font-weight: 400;
+
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: rgba(230, 230, 230, 0.75);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        td {
+            background-color: rgba(235, 255, 247, 0.45);
+
+            &:first-child {
+                padding-left: 70px;
+
+                text-align: left;
+            }
+        }
+
+        .project-label {
+            display: inline-block;
+
+            min-width: 120px;
+
+            padding: 4px 18px;
+
+            border-radius: 4px;
+
+            background-color: rgba(190, 220, 205, 0.65);
+
+            text-align: center;
+        }
+
+        .satisfaction-stars {
+            font-size: 18px;
+            letter-spacing: 0.08em;
+        }
+    }
+
+    // ======================================================================================
+    // 直近ログタイトルリンク
+    // ======================================================================================
+    .recent-log-title {
+        color: #113320;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+
+        &:hover {
+            color: #268d7c;
+        }
+    }
+
+    // ======================================================================================
+    // スクロール時フェードイン
+    // ======================================================================================
+    .fade-in-target {
+        opacity: 0;
+
+        transform: translateY(40px);
+
+        transition:
+            opacity 0.8s ease,
+            transform 0.8s ease;
+
+        &.is-visible {
+            opacity: 1;
+
+            transform: translateY(0);
+        }
+    }
+
+    .summary-card {
+        &.fade-in-target {
+            &:nth-child(1) {
+                transition-delay: 0.1s;
+            }
+
+            &:nth-child(2) {
+                transition-delay: 0.25s;
+            }
+
+            &:nth-child(3) {
+                transition-delay: 0.4s;
+            }
+        }
+    }
+
+    .recent-logs-section {
+        &.fade-in-target {
+            transition-delay: 0.55s;
+        }
+    }
+}
+
+// ==========================================================================================
+// タイプライターアニメーション
+// ==========================================================================================
+
+@keyframes typing {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 32em;
+    }
+}
+
+@keyframes cursor-blink {
+    0%,
+    100% {
+        border-color: transparent;
+    }
+
+    50% {
+        border-color: #3e3e3e;
+    }
+}
+

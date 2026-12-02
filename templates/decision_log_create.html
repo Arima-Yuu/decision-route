@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- 文字コードをUTF-8に設定する -->
+    <meta charset="UTF-8">
+
+    <!-- 画面幅に合わせて表示を調整するための設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ブラウザのタブに表示されるタイトル -->
+    <title>判断ログ登録 | 判断航路</title>
+
+    <!-- 共通CSSを読み込む -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    <!-- google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+
+</head>
+
+<body class="decision-log-create">
+
+    <div class="projects-bg-movie">
+        <video src="/static/video/projects-bg-video.mp4" autoplay muted loop playsinline></video>
+    </div>
+
+    <header class="site-header">
+        <!-- システム名 -->
+        <a href="/home" class="site-title">
+            <img src="../static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <!-- 画面遷移用ナビゲーション -->
+        <nav class="global-nav">
+
+            <!-- 判断ログ登録画面へのリンク -->
+            <!-- 現時点で登録画面が未作成の場合、このリンク先は後で作る -->
+            <a href="/decision-log-create-page">
+                <img src="../static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- 判断ログ一覧画面へのリンク -->
+            <a href="/decision-logs-page">
+                <img src="../static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト登録画面へのリンク -->
+            <a href="/project-create-page">
+                <img src="../static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト一覧画面へのリンク -->
+            <a href="/projects-page">
+                <img src="../static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        
+
+        </nav>
+    </header>
+
+
+    <!-- =========================================================
+        メインコンテンツ
+        ---------------------------------------------------------
+        判断ログをステップ式で登録する画面。
+        入力項目が多いため、考えやすい単位に分けている。
+    ========================================================== -->
+    <main class="decision-log-create-main">
+
+        <!-- 画面タイトル -->
+        <section class="page-title-section">
+            <h2>判断ログ登録</h2>
+            <p>
+                判断内容をステップごとに整理しながら記録します。
+                すべてを一度に埋める必要はありません。分かる範囲から入力できます。
+            </p>
+        </section>
+
+
+        <!-- =====================================================
+        ステップ表示
+        -----------------------------------------------------
+        今どの段階を入力しているかを示す。
+        ====================================================== -->
+        <section class="step-indicator">
+            <ol>
+                <li id="step-label-1" class="active"> 基本情報</li>
+                <li id="step-label-2"> 補足</li>
+                <li id="step-label-3"> タグ</li>
+                <li id="step-label-4"> 詳細情報</li>
+                <li id="step-label-5"> 影響</li>
+                <li id="step-label-6"> 確認</li>
+            </ol>
+        </section>
+
+
+        <!-- =====================================================
+            判断ログ登録フォーム
+            -----------------------------------------------------
+            JavaScriptでステップを切り替え、最後に複数APIへ送信する。
+        ====================================================== -->
+        <form id="decision-log-form">
+            <!-- =================================================
+                AIモード
+                -------------------------------------------------
+                自由入力文をAIで整理し、判断ログフォームへ自動反映する。
+                既存のステップ切り替え処理に影響しないように、
+                class="form-step" は付けない。
+            ================================================== -->
+            <section class="ai-input-section">
+                <div class="ai-input-header">
+                    <div>
+                        <h3>AIモード</h3>
+
+                        <p class="step-help">
+                            今日決めたことをざっくり書くと、AIが判断ログの入力欄に整理します。
+                            整理後の内容は、各ステップで確認・修正できます。
+                        </p>
+                    </div>
+
+                    <span class="ai-input-badge">入力補助</span>
+                </div>
+
+                <div class="form-field">
+                    <label for="ai-raw-text">ざっくり入力</label>
+
+                    <textarea
+                        id="ai-raw-text"
+                        placeholder="例：画面デザインは緑系にした。落ち着いた雰囲気にしたかったけど、少し暗いかもと思って迷った。次はボタンの見やすさを確認する。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        文章が整っていなくても大丈夫です。決めたこと、理由、迷ったこと、次にやることをまとめて入力できます。
+                    </p>
+                </div>
+
+                <div class="ai-input-actions">
+                    <button type="button" id="ai-draft-button">
+                        AIで整理する
+                    </button>
+
+                    <p id="ai-draft-message"></p>
+                </div>
+            </section>
+            <!-- =================================================
+                STEP1：基本情報
+                -------------------------------------------------
+                判断ログとして最低限必要な情報。
+                ここは必須項目として扱う。
+            ================================================== -->
+            <section id="step-1" class="form-step">
+                <h3>STEP1：基本情報</h3>
+
+                <p class="step-help">
+                    まずは「何を、なぜ決めたのか」を記録します。
+                    ここが判断ログの中心になります。
+                </p>
+
+                <!-- 判断タイトル -->
+                <div class="form-field">
+                    <label for="decision-title">判断タイトル <span>必須</span></label>
+
+                    <input
+                        type="text"
+                        id="decision-title"
+                        name="decision_title"
+                        placeholder="例：ホーム画面から判断ログ登録へつなぐ"
+                        required
+                    >
+
+                </div>
+
+                <!-- 何を決めたか -->
+                <div class="form-field">
+                    <label for="decision-content">何を決めたか <span>必須</span></label>
+
+                    <textarea
+                        id="decision-content"
+                        name="decision_content"
+                        placeholder="例：ホーム画面の判断ログ登録ボタンから登録画面へ遷移できるようにした。"
+                        required
+                    ></textarea>
+
+                    <p class="field-help">
+                        決定した内容を短く書きます。まだ文章が整っていなくても大丈夫です。
+                    </p>
+                </div>
+
+                <!-- なぜそう決めたか -->
+                <div class="form-field">
+                    <label for="decision-reason">なぜそう決めたか <span>必須</span></label>
+
+                    <textarea
+                        id="decision-reason"
+                        name="decision_reason"
+                        placeholder="例：利用者がシステムを開いたあと、すぐに判断を記録できる入口を作るため。"
+                        required
+                    ></textarea>
+
+                    <p class="field-help">
+                        理由・目的・判断基準を書きます。後から見返したときに一番重要になる部分です。
+                    </p>
+                </div>
+
+                <!-- 関連プロジェクト -->
+                <div class="form-field">
+                    <label for="project-id">関連プロジェクト</label>
+
+                    <select id="project-id" name="project_id">
+                        <option value="">プロジェクトを選択してください</option>
+                    </select>
+
+                    <p class="field-help">
+                        この判断が関係するプロジェクトを選択します。未選択でも登録できます。
+                    </p>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+            STEP2：補足
+            -------------------------------------------------
+            判断時の迷い、次の行動、納得度を記録する。
+            納得度は★で選択する。
+            ================================================== -->
+            <section id="step-2" class="form-step" hidden>
+                <h3>STEP2：補足</h3>
+
+                <p class="step-help">
+                    判断したときの迷いや、次にやることを残します。
+                    思いつく範囲で入力してください。
+                </p>
+
+                <!-- 何に迷ったか -->
+                <div class="form-field">
+                    <label for="hesitation-text">何に迷ったか</label>
+
+                    <textarea
+                        id="hesitation-text"
+                        name="hesitation_text"
+                        placeholder="例：先に一覧画面を整えるか、登録導線を作るかで迷った。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        比較した案、不安だった点、決めきれなかった理由などを書きます。
+                    </p>
+                </div>
+
+                <!-- 次に何をするか -->
+                <div class="form-field">
+                    <label for="next-action-text">次に何をするか</label>
+
+                    <textarea
+                        id="next-action-text"
+                        name="next_action_text"
+                        placeholder="例：登録後にホーム画面の件数と直近ログが更新されるか確認する。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        判断後に必要な作業や、次に確認することを書きます。
+                    </p>
+                </div>
+
+                <!-- 納得度 -->
+                <div class="form-field">
+                    <label>納得度</label>
+
+                    <!-- JavaScriptで選択値を1〜5として保持する -->
+                    <input
+                        type="hidden"
+                        id="satisfaction-level"
+                        name="satisfaction_level"
+                        value=""
+                    >
+
+                    <div id="star-rating" class="star-rating" aria-label="納得度を星で選択">
+                        <button type="button" class="star-button" data-value="1">☆</button>
+                        <button type="button" class="star-button" data-value="2">☆</button>
+                        <button type="button" class="star-button" data-value="3">☆</button>
+                        <button type="button" class="star-button" data-value="4">☆</button>
+                        <button type="button" class="star-button" data-value="5">☆</button>
+                    </div>
+
+                    <p class="field-help">
+                        直感で選んで大丈夫です。あとから振り返るときの目安になります。
+                    </p>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+                STEP3：タグ
+                -------------------------------------------------
+                DBに格納済みのタグをカテゴリごとに表示する。
+                タグは選択式で、スキップも可能。
+            ================================================== -->
+            <section id="step-3" class="form-step" hidden>
+                <h3>STEP3：タグ</h3>
+
+                <p class="step-help">
+                    この判断に近い観点を選んでください。
+                    タグを選ぶと、あとから判断を探しやすくなります。
+                </p>
+
+                <p class="step-help">
+                    思いつかない場合はスキップできます。
+                </p>
+
+                <!-- タグ一覧を表示する場所 -->
+                <!-- JavaScriptで /api/tags から取得し、カテゴリごとにボタン表示する -->
+                <div id="tag-category-list" class="tag-category-list">
+                    <p>タグを読み込み中...</p>
+                </div>
+
+                <!-- タグ自由記述メモ -->
+                <div class="form-field">
+                    <label for="tag-free-note">タグ補足メモ</label>
+
+                    <textarea
+                        id="tag-free-note"
+                        name="tag_free_note"
+                        placeholder="例：入力負荷を減らすための判断として記録しておきたい。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        タグだけでは表しにくい補足があれば書きます。未入力でも大丈夫です。
+                    </p>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+                STEP4：詳細情報
+                -------------------------------------------------
+                却下した代替案や制約を記録する。
+                入力しづらい項目なのでスキップ可能。
+            ================================================== -->
+            <section id="step-4" class="form-step" hidden>
+                <h3>STEP4：詳細情報</h3>
+
+                <p class="step-help">
+                    選ばなかった案や、判断に影響した条件を残します。
+                    思いつかない場合はスキップできます。
+                </p>
+
+                <!-- 却下した候補案 -->
+                <div class="form-field">
+                    <label for="candidate-plan">却下した候補案</label>
+
+                    <textarea
+                        id="candidate-plan"
+                        name="candidate_plan"
+                        placeholder="例：一覧画面を先に整える案もあった。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        今回は選ばなかった案・比較した案があれば書きます。
+                    </p>
+                </div>
+
+                <!-- 却下理由 -->
+                <div class="form-field">
+                    <label for="rejection-reason-text">却下理由</label>
+
+                    <textarea
+                        id="rejection-reason-text"
+                        name="rejection_reason_text"
+                        placeholder="例：先に登録導線を作った方が、利用開始までの流れを確認しやすいため。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        なぜその案を選ばなかったのかを書きます。
+                    </p>
+                </div>
+
+                <!-- 制約 -->
+                <div class="form-field">
+                    <label for="constraints-text">制約</label>
+
+                    <textarea
+                        id="constraints-text"
+                        name="constraints_text"
+                        placeholder="例：実装時間が限られている。既存APIで保存できる範囲を優先する必要がある。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        期限、技術力、要件、作業量など、判断に影響した条件を書きます。
+                    </p>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+                STEP5：影響
+                -------------------------------------------------
+                この判断によるリスクや影響対象を記録する。
+                入力しづらい項目なのでスキップ可能。
+            ================================================== -->
+            <section id="step-5" class="form-step" hidden>
+                <h3>STEP5：影響</h3>
+
+                <p class="step-help">
+                    この判断によって起きそうなリスクや、影響する範囲を残します。
+                    思いつかない場合はスキップできます。
+                </p>
+
+                <!-- リスク -->
+                <div class="form-field">
+                    <label for="risks-text">リスク</label>
+
+                    <textarea
+                        id="risks-text"
+                        name="risks_text"
+                        placeholder="例：入力項目が多くなりすぎると、途中で登録をやめる可能性がある。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        後から困る可能性、失敗しそうな点、不安な点を書きます。
+                    </p>
+                </div>
+
+                <!-- 影響対象 -->
+                <div class="form-field">
+                    <label for="impacted-scope-text">影響対象</label>
+
+                    <textarea
+                        id="impacted-scope-text"
+                        name="impacted_scope_text"
+                        placeholder="例：判断ログ登録画面、ホーム画面、判断ログ一覧画面"
+                    ></textarea>
+
+                    <p class="field-help">
+                        この判断が影響する画面・機能・人・作業を書きます。
+                    </p>
+                </div>
+
+                <!-- 補足メモ -->
+                <div class="form-field">
+                    <label for="note-text">補足メモ</label>
+
+                    <textarea
+                        id="note-text"
+                        name="note_text"
+                        placeholder="例：MVPでは入力しやすさを優先し、保存項目は段階的に増やす。"
+                    ></textarea>
+
+                    <p class="field-help">
+                        その他、残しておきたいことがあれば書きます。
+                    </p>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+                STEP6：確認
+                -------------------------------------------------
+                登録前に入力内容を確認する。
+            ================================================== -->
+            <section id="step-6" class="form-step" hidden>
+                <h3>STEP6：確認</h3>
+
+                <p class="step-help">
+                    以下の内容で判断ログを登録します。
+                    修正したい場合は「戻る」で該当ステップに戻れます。
+                </p>
+
+                <dl class="confirm-list">
+                    <dt>判断タイトル</dt>
+                    <dd id="confirm-decision-title"></dd>
+
+                    <dt>何を決めたか</dt>
+                    <dd id="confirm-decision-content"></dd>
+
+                    <dt>なぜそう決めたか</dt>
+                    <dd id="confirm-decision-reason"></dd>
+
+                    <dt>関連プロジェクト</dt>
+                    <dd id="confirm-project-name"></dd>
+
+                    <dt>何に迷ったか</dt>
+                    <dd id="confirm-hesitation-text"></dd>
+
+                    <dt>次に何をするか</dt>
+                    <dd id="confirm-next-action-text"></dd>
+
+                    <dt>納得度</dt>
+                    <dd id="confirm-satisfaction-level"></dd>
+
+                    <dt>選択タグ</dt>
+                    <dd id="confirm-selected-tags"></dd>
+
+                    <dt>タグ補足メモ</dt>
+                    <dd id="confirm-tag-free-note"></dd>
+
+                    <dt>却下した代替案</dt>
+                    <dd id="confirm-candidate-plan"></dd>
+
+                    <dt>却下理由</dt>
+                    <dd id="confirm-rejection-reason-text"></dd>
+
+                    <dt>制約</dt>
+                    <dd id="confirm-constraints-text"></dd>
+
+                    <dt>リスク</dt>
+                    <dd id="confirm-risks-text"></dd>
+
+                    <dt>影響対象</dt>
+                    <dd id="confirm-impacted-scope-text"></dd>
+
+                    <dt>補足メモ</dt>
+                    <dd id="confirm-note-text"></dd>
+                </dl>
+            </section>
+
+
+            <!-- =================================================
+                メッセージ表示エリア
+                -------------------------------------------------
+                入力エラー、登録中、登録完了などを表示する。
+            ================================================== -->
+            <p id="form-message"></p>
+
+
+            <!-- =================================================
+                操作ボタン
+                -------------------------------------------------
+                ステップによって表示・非表示を切り替える。
+                STEP3〜STEP5はスキップ可能。
+            ================================================== -->
+            <div class="form-actions">
+
+                <!-- 前のステップへ戻る -->
+                <button type="button" id="prev-button" hidden>戻る</button>
+
+                <!-- 現在のステップをスキップする -->
+                <!-- STEP3〜STEP5のみ表示する想定 -->
+                <button type="button" id="skip-button" hidden>スキップ</button>
+
+                <!-- 次のステップへ進む -->
+                <button type="button" id="next-button">次へ</button>
+
+                <!-- 登録する -->
+                <button type="submit" id="submit-button" hidden>登録する</button>
+            </div>
+        </form>
+    </main>
+
+
+    <!-- 判断ログ登録画面用JavaScriptを読み込む -->
+    <script src="/static/js/decision_log_create.js"></script>
+</body>
+</html>

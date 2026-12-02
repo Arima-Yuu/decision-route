@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- 文字コードをUTF-8に設定する -->
+    <meta charset="UTF-8">
+
+    <!-- 画面幅に合わせて表示を調整する -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ブラウザのタブに表示されるタイトル -->
+    <title>プロジェクト登録 | 判断航路</title>
+
+    <!-- 共通CSSを読み込む -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    <!-- google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+</head>
+
+<body class="project-create-page">
+    <header class="site-header">
+
+        <!-- システム名 -->
+        <a href="/home" class="site-title">
+            <img src="../static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <!-- 画面遷移用ナビゲーション -->
+        <nav class="global-nav">
+
+            <!-- 判断ログ登録画面へのリンク -->
+            <!-- 現時点で登録画面が未作成の場合、このリンク先は後で作る -->
+            <a href="/decision-log-create-page">
+                <img src="../static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- 判断ログ一覧画面へのリンク -->
+            <a href="/decision-logs-page">
+                <img src="../static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト登録画面へのリンク -->
+            <a href="/project-create-page">
+                <img src="../static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト一覧画面へのリンク -->
+            <a href="/projects-page">
+                <img src="../static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        
+
+        </nav>
+    </header>
+
+
+    <!-- =========================================================
+        メインコンテンツ
+        ---------------------------------------------------------
+        プロジェクトを登録するためのフォーム。
+    ========================================================== -->
+    <main class="project-create-main">
+
+        <!-- 画面タイトル -->
+        <section class="page-title-section">
+            <h1>
+                新しい<br>判断の航路を<br>作成します。
+            </h1>
+        </section>
+
+
+        <!-- =====================================================
+            プロジェクト登録フォーム
+            -----------------------------------------------------
+            JavaScriptで入力内容を取得し、FastAPIへ送信する。
+        ====================================================== -->
+        <form id="project-form">
+            <h2>プロジェクト登録</h2>
+            <!-- プロジェクト名 -->
+            <div class="form-field">
+                <label for="project-name">プロジェクト名 <span>必須</span></label>
+
+                <!-- project_name として FastAPI へ送る -->
+                <input
+                    type="text"
+                    id="project-name"
+                    name="project_name"
+                    placeholder="例：U22"
+                    required
+                >
+            </div>
+
+
+            <!-- プロジェクト概要 -->
+            <div class="form-field">
+                <label for="project-overview">プロジェクト概要 <span>必須</span></label>
+
+                <!-- project_overview として FastAPI へ送る -->
+                <textarea
+                    id="project-overview"
+                    name="project_overview"
+                    placeholder="例：判断航路システム制作"
+                    required
+                ></textarea>
+            </div>
+
+
+            <!-- 登録成功・失敗メッセージを表示する場所 -->
+            <p id="form-message"></p>
+
+
+            <!-- 操作ボタン -->
+            <div class="form-actions">
+                <!-- フォーム内容を送信する -->
+                <button type="submit" class="reset-design-btn">登録する</button>
+            </div>
+        </form>
+    </main>
+
+
+    <!-- プロジェクト登録画面用JavaScriptを読み込む -->
+    <script src="/static/js/project_create.js"></script>
+</body>
+</html>

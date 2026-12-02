@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- 文字コードをUTF-8に設定する -->
+    <meta charset="UTF-8">
+
+    <!-- 画面幅に合わせて表示を調整するための設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ブラウザのタブに表示されるタイトル -->
+    <title>判断ログ詳細 | 判断航路</title>
+
+    <!-- 共通CSSを読み込む -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    
+    <!-- google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+
+</head>
+
+<body class="decision-log-detail">
+
+    <div class="projects-bg-movie">
+        <video src="/static/video/projects-bg-video.mp4" autoplay muted loop playsinline></video>
+    </div>
+
+
+    <header class="site-header">
+        <!-- システム名 -->
+        <a href="/home" class="site-title">
+            <img src="/static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <!-- 画面遷移用ナビゲーション -->
+        <nav class="global-nav">
+
+            <!-- 判断ログ登録画面へのリンク -->
+            <!-- 現時点で登録画面が未作成の場合、このリンク先は後で作る -->
+            <a href="/decision-log-create-page">
+                <img src="/static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- 判断ログ一覧画面へのリンク -->
+            <a href="/decision-logs-page">
+                <img src="/static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト登録画面へのリンク -->
+            <a href="/project-create-page">
+                <img src="/static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト一覧画面へのリンク -->
+            <a href="/projects-page">
+                <img src="/static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        
+
+        </nav>
+    </header>
+
+
+    <!-- =========================================================
+        メインコンテンツ
+        ---------------------------------------------------------
+        判断ログ1件分の詳細を表示する画面。
+        タブで情報を切り替える。
+    ========================================================== -->
+    <main class="decision-log-detail-main">
+
+        <!-- 画面タイトル -->
+        <section class="page-title-section">
+            <h2>判断ログ詳細</h2>
+            <p>
+                判断内容・補足・タグ・詳細情報・影響・振り返りを確認します。
+            </p>
+        </section>
+
+
+        <!-- =====================================================
+            読み込み状態・エラーメッセージ表示エリア
+            -----------------------------------------------------
+            JavaScript側で読み込み中・エラーなどを表示する。
+        ====================================================== -->
+        <p id="detail-message">読み込み中...</p>
+
+
+        <!-- =====================================================
+            タブメニュー
+            -----------------------------------------------------
+            各ボタンを押すと、対応するタブ内容を表示する。
+            実際の切り替え処理は decision_log_detail.js で行う。
+        ====================================================== -->
+        <section class="tab-menu" aria-label="判断ログ詳細タブメニュー">
+
+            <!-- 基本情報タブボタン -->
+            <button
+                type="button"
+                class="tab-button active"
+                data-tab="basic-tab"
+            >
+                基本情報
+            </button>
+
+            <!-- 補足タブボタン -->
+            <button
+                type="button"
+                class="tab-button"
+                data-tab="supplement-tab"
+            >
+                補足
+            </button>
+
+            <!-- タグタブボタン -->
+            <button
+                type="button"
+                class="tab-button"
+                data-tab="tags-tab"
+            >
+                タグ
+            </button>
+
+            <!-- 詳細情報タブボタン -->
+            <button
+                type="button"
+                class="tab-button"
+                data-tab="details-tab"
+            >
+                詳細情報
+            </button>
+
+            <!-- 影響タブボタン -->
+            <button
+                type="button"
+                class="tab-button"
+                data-tab="impact-tab"
+            >
+                影響
+            </button>
+
+            <!-- 振り返りタブボタン -->
+            <button
+                type="button"
+                class="tab-button"
+                data-tab="reviews-tab"
+            >
+                振り返り
+            </button>
+        </section>
+
+
+        <!-- =====================================================
+            タブ内容全体
+        ====================================================== -->
+        <section id="tab-content-area" class="tab-content-area">
+
+
+            <!-- =================================================
+                基本情報タブ
+                -------------------------------------------------
+                判断ログの中心情報を表示する。
+                使用API：
+                GET /api/decision-logs/{decision_log_id}
+            ================================================== -->
+            <section id="basic-tab" class="tab-panel">
+
+                <h3>基本情報</h3>
+
+                <!-- 判断タイトル -->
+                <section class="detail-section">
+                    <h4>判断タイトル</h4>
+                    <p id="decision-title"></p>
+                </section>
+
+                <!-- 関連プロジェクト -->
+                <section class="detail-section">
+                    <h4>関連プロジェクト</h4>
+                    <p id="project-name"></p>
+                </section>
+
+                <!-- 登録日 -->
+                <section class="detail-section">
+                    <h4>登録日</h4>
+                    <p id="registered-at"></p>
+                </section>
+
+                <!-- 何を決めたか -->
+                <section class="detail-section">
+                    <h4>何を決めたか</h4>
+                    <p id="decision-content"></p>
+                </section>
+
+                <!-- なぜそう決めたか -->
+                <section class="detail-section">
+                    <h4>なぜそう決めたか</h4>
+                    <p id="decision-reason"></p>
+                </section>
+            </section>
+
+
+            <!-- =================================================
+                補足タブ
+                -------------------------------------------------
+                迷い・次の行動・納得度を表示する。
+                使用API：
+                GET /api/decision-logs/{decision_log_id}
+            ================================================== -->
+            <section id="supplement-tab" class="tab-panel" hidden>
+
+                <h3>補足</h3>
+
+                <!-- 何に迷ったか -->
+                <section class="detail-section">
+                    <h4>何に迷ったか</h4>
+                    <p id="hesitation-text"></p>
+                </section>
+
+                <!-- 次に何をするか -->
+                <section class="detail-section">
+                    <h4>次に何をするか</h4>
+                    <p id="next-action-text"></p>
+                </section>
+
+                <!-- 納得度 -->
+                <section class="detail-section">
+                    <h4>納得度</h4>
+                    <p id="satisfaction-level"></p>
+                </section>
+            </section>
+
+
+            <!-- =================================================
+                タグタブ
+                -------------------------------------------------
+                判断ログに紐づくタグを表示する。
+                使用API：
+                GET /api/decision-logs/{decision_log_id}/tags
+            ================================================== -->
+            <section id="tags-tab" class="tab-panel" hidden>
+
+                <h3>タグ</h3>
+
+                <p class="tab-help">
+                    この判断に紐づいているタグを表示します。
+                    判断の観点や分類を後から確認できます。
+                </p>
+
+                <!-- タグ一覧表示エリア -->
+                <!-- JavaScriptでカテゴリごとにタグを表示する -->
+                <div id="decision-log-tags">
+                    <p>タグを読み込み中...</p>
+                </div>
+
+                <!-- タグ補足メモ -->
+                <section class="detail-section">
+                    <h4>タグ補足メモ</h4>
+                    <p id="tag-free-note"></p>
+                </section>
+            </section>
+
+
+            <!-- =================================================
+                詳細情報タブ
+                -------------------------------------------------
+                却下した代替案・却下理由・制約を表示する。
+                使用API：
+                GET /api/decision-logs/{decision_log_id}/details
+            ================================================== -->
+            <section id="details-tab" class="tab-panel" hidden>
+
+                <h3>詳細情報</h3>
+
+                <p class="tab-help">
+                    判断の裏側にある、選ばなかった案や制約を確認します。
+                </p>
+
+                <!-- 却下した代替案 -->
+                <section class="detail-section">
+                    <h4>却下した代替案</h4>
+                    <p id="candidate-plan"></p>
+                </section>
+
+                <!-- 却下理由 -->
+                <section class="detail-section">
+                    <h4>却下理由</h4>
+                    <p id="rejection-reason-text"></p>
+                </section>
+
+                <!-- 制約 -->
+                <section class="detail-section">
+                    <h4>制約</h4>
+                    <p id="constraints-text"></p>
+                </section>
+            </section>
+
+
+            <!-- =================================================
+                影響タブ
+                -------------------------------------------------
+                リスク・影響対象・補足メモを表示する。
+                使用API：
+                GET /api/decision-logs/{decision_log_id}/details
+            ================================================== -->
+            <section id="impact-tab" class="tab-panel" hidden>
+
+                <h3>影響</h3>
+
+                <p class="tab-help">
+                    この判断によって起きる可能性があるリスクや、
+                    影響する範囲を確認します。
+                </p>
+
+                <!-- リスク -->
+                <section class="detail-section">
+                    <h4>リスク</h4>
+                    <p id="risks-text"></p>
+                </section>
+
+                <!-- 影響対象 -->
+                <section class="detail-section">
+                    <h4>影響対象</h4>
+                    <p id="impacted-scope-text"></p>
+                </section>
+
+                <!-- 補足メモ -->
+                <section class="detail-section">
+                    <h4>補足メモ</h4>
+                    <p id="note-text"></p>
+                </section>
+            </section>
+
+
+            <!-- =================================================
+                振り返りタブ
+                -------------------------------------------------
+                登録済みの振り返り一覧と、
+                新規振り返り入力フォームを表示する。
+                
+                使用API：
+                GET  /api/decision-logs/{decision_log_id}/reviews
+                POST /api/decision-logs/{decision_log_id}/reviews
+            ================================================== -->
+            <section id="reviews-tab" class="tab-panel" hidden>
+
+                <h3>振り返り</h3>
+
+                <p class="tab-help">
+                    この判断を後から見返し、結果・想定外・学び・次回改善を記録します。
+                </p>
+
+                <!-- AI判断弱点チェック -->
+                <section class="ai-weakness-check-section">
+                    <div class="ai-weakness-check-header">
+                        <div>
+                            <h4>AI判断チェック</h4>
+                            <p>
+                                この判断ログの内容をもとに、記録として不足している点や改善点を確認します。
+                            </p>
+                        </div>
+
+                        <button type="button" id="ai-weakness-check-button">
+                            AIでチェック
+                        </button>
+                    </div>
+
+                    <p id="ai-weakness-check-message"></p>
+
+                    <div id="ai-weakness-check-result" class="ai-weakness-check-result" hidden>
+                        <!-- JavaScriptでチェック結果を表示する -->
+                    </div>
+                </section>
+
+                <!-- ---------------------------------------------
+                    登録済み振り返り一覧
+                ---------------------------------------------- -->
+                <section class="review-list-section">
+                    <h4>登録済みの振り返り</h4>
+
+                    <!-- JavaScriptで振り返り一覧を表示する -->
+                    <div id="review-list">
+                        <p>振り返りを読み込み中...</p>
+                    </div>
+                </section>
+
+
+                <!-- ---------------------------------------------
+                    新規振り返り登録フォーム
+                ---------------------------------------------- -->
+                <section class="review-create-section">
+                    <h4>新しく振り返りを登録する</h4>
+
+                    <p class="tab-help">
+                        すべてを埋める必要はありません。
+                        今分かることだけ入力できます。
+                    </p>
+
+                    <!-- AI振り返り候補生成 -->
+                    <section class="ai-review-draft-section">
+                        <div class="ai-review-draft-main">
+                            <div class="ai-review-draft-text">
+                                <h5>AI振り返り候補</h5>
+                                <p>
+                                    判断ログの内容をもとに、振り返りフォームの下書きを作成します。
+                                    生成後の内容は自由に修正できます。
+                                </p>
+                            </div>
+
+                            <button type="button" id="ai-review-draft-button">
+                                AIで作成
+                            </button>
+                        </div>
+
+                        <p id="ai-review-draft-message"></p>
+                    </section>
+
+                    <form id="review-form">
+
+                        <!-- 判断結果 -->
+                        <div class="form-field">
+                            <label for="review-result-text">判断結果</label>
+
+                            <textarea
+                                id="review-result-text"
+                                name="result_text"
+                                placeholder="例：ステップ式にしたことで、入力の流れが分かりやすくなった。"
+                            ></textarea>
+
+                            <p class="field-help">
+                                この判断をした結果、実際にどうなったかを書きます。
+                            </p>
+                        </div>
+
+                        <!-- 想定外 -->
+                        <div class="form-field">
+                            <label for="review-unexpected-text">想定外</label>
+
+                            <textarea
+                                id="review-unexpected-text"
+                                name="unexpected_text"
+                                placeholder="例：タグや詳細情報まで入れると、ステップ数が思ったより多くなった。"
+                            ></textarea>
+
+                            <p class="field-help">
+                                当初は想定していなかったこと、予想と違ったことを書きます。
+                            </p>
+                        </div>
+
+                        <!-- 学び -->
+                        <div class="form-field">
+                            <label for="review-learning-text">学び</label>
+
+                            <textarea
+                                id="review-learning-text"
+                                name="learning_text"
+                                placeholder="例：入力負担を下げるには、項目数だけでなく入力順も重要だと分かった。"
+                            ></textarea>
+
+                            <p class="field-help">
+                                この判断から分かったこと・気づいたことを書きます。
+                            </p>
+                        </div>
+
+                        <!-- 次回改善 -->
+                        <div class="form-field">
+                            <label for="review-next-improvement-text">次回改善</label>
+
+                            <textarea
+                                id="review-next-improvement-text"
+                                name="next_improvement_text"
+                                placeholder="例：次回は未入力項目を後から編集できる画面も用意する。"
+                            ></textarea>
+
+                            <p class="field-help">
+                                次に似た判断をするとき、改善したいことを書きます。
+                            </p>
+                        </div>
+
+
+                        <!-- 振り返り登録メッセージ -->
+                        <p id="review-form-message"></p>
+
+
+                        <!-- 振り返り登録ボタン -->
+                        <div class="form-actions">
+                            <button type="submit">
+                                振り返りを登録する
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </section>
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+        JavaScriptへ判断ログIDを渡す
+        ---------------------------------------------------------
+        pages.py の context から受け取った decision_log_id を
+        JavaScriptで使えるようにする。
+    ========================================================== -->
+    <script>
+        const DECISION_LOG_ID = "{{ decision_log_id }}";
+    </script>
+
+    <!-- 判断ログ詳細画面用JavaScriptを読み込む -->
+    <script src="/static/js/decision_log_detail.js?v=20260705-ai-review"></script>
+</body>
+</html>

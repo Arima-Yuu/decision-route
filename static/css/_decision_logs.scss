@@ -1,0 +1,321 @@
+// ==========================================================================================
+// 判断ログ一覧画面
+// ==========================================================================================
+
+.decision-logs-page {
+    position: relative;
+
+    min-height: 100vh;
+    margin: 0;
+
+    overflow-x: hidden;
+
+    color: #3e3e3e;
+    font-family: "Noto Serif JP", serif;
+
+    // ======================================================================================
+    // 背景動画
+    // ======================================================================================
+    .projects-bg-movie {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+
+        width: 100%;
+        height: 100vh;
+
+        overflow: hidden;
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            opacity: 0.3;
+        }
+    }
+
+    // ======================================================================================
+    // メインエリア
+    // ======================================================================================
+    .page {
+        position: relative;
+        z-index: 1;
+
+        width: 100%;
+        min-height: calc(100vh - 100px);
+
+        padding: 90px 70px 100px;
+
+        box-sizing: border-box;
+    }
+
+    // ======================================================================================
+    // 検索エリア
+    // ======================================================================================
+    .search-section {
+        width: 90%;
+        max-width: 1200px;
+
+        margin: 0 auto 70px;
+
+        box-sizing: border-box;
+
+        #decision-log-search {
+            width: 560px;
+            max-width: 100%;
+            height: 36px;
+
+            padding: 0 18px;
+
+            box-sizing: border-box;
+
+            border: 1px solid rgba(173, 173, 173, 0.78);
+            border-radius: 30px;
+            outline: none;
+
+            background-color: #fff;
+
+            color: #1d1d1d;
+            font-family: "Noto Serif JP", serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+
+            filter: drop-shadow(2px 2px 0 rgba(132, 132, 132, 0.8));
+
+            transition:
+                background-color 0.2s,
+                border-color 0.2s,
+                color 0.2s,
+                box-shadow 0.2s;
+
+            &::placeholder {
+                color: #1d1d1d;
+                font-family: "Noto Serif JP", serif;
+                font-weight: 600;
+            }
+
+            &:focus {
+                border-color: rgba(226, 226, 226, 0.55);
+
+                background-color: rgba(92, 92, 92, 0.43);
+
+                color: #fff;
+
+                box-shadow: 0 0 0 3px rgba(62, 62, 62, 0.08);
+
+                &::placeholder {
+                    color: #fff;
+                }
+            }
+        }
+
+        #search-result-message {
+            min-height: 22px;
+
+            margin: 12px 0 0;
+
+            color: #3e3e3e;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+    }
+
+    // ======================================================================================
+    // 判断ログ一覧
+    // ======================================================================================
+    .decision-log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 44px;
+
+        width: 90%;
+        max-width: 1200px;
+
+        margin: 0 auto;
+
+        > p {
+            width: fit-content;
+
+            margin: 0;
+            padding: 24px 36px;
+
+            box-sizing: border-box;
+
+            border-radius: 12px;
+
+            background-color: rgba(255, 255, 255, 0.68);
+
+            color: #3e3e3e;
+            font-size: 16px;
+            font-weight: 600;
+
+            filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.12));
+        }
+    }
+
+    // ======================================================================================
+    // 判断ログカード
+    // ======================================================================================
+    .decision-log-card {
+        position: relative;
+        margin-bottom: 30px;
+        width: 100%;
+
+        box-sizing: border-box;
+
+        color: #3e3e3e;
+        font-family: "Noto Serif JP", serif;
+
+        // ==================================================================================
+        // 詳細を見るボタン
+        // ==================================================================================
+        .decision-log-page-link-btn {
+            position: absolute;
+            top: -33px;
+            left: 3px;
+            z-index: 10;
+
+            display: inline-block;
+
+            padding: 7px 30px;
+
+            border: 2px solid transparent;
+            border-radius: 3px;
+
+            background-color: #21312a;
+
+            color: #fff;
+            font-size: 15px;
+            font-weight: 300;
+            text-decoration: none;
+
+            filter: drop-shadow(3px 3px 1px rgba(192, 192, 192, 0.63));
+
+            transition:
+                background-color 0.3s,
+                border-color 0.3s,
+                color 0.3s,
+                transform 0.3s;
+
+            &:hover {
+                border-color: #21312a;
+
+                background-color: rgba(237, 237, 237, 0.82);
+
+                color: #21312a;
+
+                transform: translateY(-2px);
+            }
+        }
+
+        // ==================================================================================
+        // カード本体
+        // ==================================================================================
+        .log-list-inner {
+            width: 100%;
+
+            padding: 36px 42px 32px;
+
+            box-sizing: border-box;
+
+            border: 2px solid rgba(245, 245, 245, 0.73);
+            border-radius: 18px;
+
+            background-color: rgba(255, 255, 255, 0.58);
+
+            filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.15));
+
+            h2 {
+                margin: 0 0 26px;
+
+                color: #333;
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1.5;
+                letter-spacing: 0.06em;
+
+                word-break: keep-all;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        // ==================================================================================
+        // 判断ログ情報
+        // ==================================================================================
+        .log-info {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            gap: 14px 22px;
+
+            margin: 0;
+
+            dt {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                min-height: 32px;
+
+                padding: 4px 12px;
+
+                box-sizing: border-box;
+
+                border-radius: 4px;
+
+                background-color: rgba(255, 255, 255, 0.9);
+
+                color: #333;
+                font-size: 15px;
+                font-weight: 700;
+                line-height: 1.5;
+                text-align: center;
+                letter-spacing: 0.04em;
+            }
+
+            dd {
+                min-height: 32px;
+
+                margin: 0;
+                padding: 4px 0;
+
+                box-sizing: border-box;
+
+                color: #333;
+                font-size: 16px;
+                font-weight: 500;
+                line-height: 1.8;
+                letter-spacing: 0.03em;
+
+                white-space: pre-wrap;
+                word-break: keep-all;
+                overflow-wrap: anywhere;
+            }
+
+            .satisfaction-stars {
+                color: #21312a;
+                font-size: 20px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+            }
+        }
+
+        // ==================================================================================
+        // 登録日
+        // ==================================================================================
+        .date {
+            margin: 26px 0 0;
+
+            color: #333;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.6;
+            text-align: right;
+            letter-spacing: 0.04em;
+        }
+    }
+}

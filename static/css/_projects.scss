@@ -1,0 +1,388 @@
+// ==========================================================================================
+// プロジェクト一覧画面
+// ==========================================================================================
+
+.projects-page {
+    position: relative;
+
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    color: #3e3e3e;
+    font-family: "Noto Serif JP", serif;
+
+    // ======================================================================================
+    // 背景動画
+    // ======================================================================================
+    .projects-bg-movie {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+
+        width: 100%;
+        height: 100vh;
+
+        overflow: hidden;
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            opacity: 0.3;
+        }
+    }
+
+    // ======================================================================================
+    // メインエリア
+    // ======================================================================================
+    .page {
+        position: relative;
+        z-index: 1;
+
+        min-height: calc(100vh - 100px);
+
+        padding: 30px 70px 80px;
+
+        box-sizing: border-box;
+
+        // ==================================================================================
+        // ページタイトル
+        // ==================================================================================
+        h1 {
+            margin: 0;
+
+            font-size: 50px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+        }
+
+        #projects-sub-title {
+            margin: 10px 0 0;
+
+            font-family: "Klee One", cursive;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        // ==================================================================================
+        // 検索エリア
+        // ==================================================================================
+        .search-section {
+            position: relative;
+
+            width: 460px;
+
+            margin-top: 34px;
+
+            #project-search {
+                width: 450px;
+                height: 34px;
+
+                padding: 0 18px;
+
+                box-sizing: border-box;
+
+                border: 1px solid rgba(173, 173, 173, 0.78);
+                border-radius: 30px;
+                outline: none;
+
+                background-color: #fff;
+
+                color: #1d1d1d;
+                font-family: "Noto Serif JP", serif;
+                font-size: 14px;
+                font-weight: 600;
+                text-align: center;
+
+                filter: drop-shadow(2px 2px 0 rgba(132, 132, 132, 0.8));
+
+                transition: 0.2s;
+
+                &::placeholder {
+                    color: #1d1d1d;
+                    font-family: "Noto Serif JP", serif;
+                    font-weight: 600;
+                }
+
+                &:focus {
+                    border: 1px solid rgba(226, 226, 226, 0.55);
+
+                    background-color: rgba(92, 92, 92, 0.43);
+
+                    color: #fff;
+
+                    &::placeholder {
+                        color: #fff;
+                    }
+                }
+            }
+
+            #search-result-message {
+                min-height: 22px;
+
+                margin: 10px 0 0;
+
+                color: #3e3e3e;
+                font-size: 14px;
+                font-weight: 600;
+            }
+        }
+
+        // ==================================================================================
+        // プロジェクト一覧
+        // ==================================================================================
+        .project-list {
+            display: grid;
+            grid-template-columns: repeat(3, 360px);
+            gap: 56px 90px;
+            align-items: start;
+
+            width: 90%;
+            max-width: 1400px;
+
+            margin-top: 80px;
+
+            // ==============================================================================
+            // 新規プロジェクト登録ボタン
+            // ==============================================================================
+            #project-create-btn {
+                position: relative;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                width: 360px;
+                min-height: 210px;
+
+                padding: 32px 28px;
+
+                box-sizing: border-box;
+
+                text-decoration: none;
+
+                background-image:
+                    repeating-linear-gradient(
+                        90deg,
+                        rgba(0, 0, 0, 0.34),
+                        rgba(0, 0, 0, 0.34) 6px,
+                        transparent 6px,
+                        transparent 11px
+                    ),
+                    repeating-linear-gradient(
+                        180deg,
+                        rgba(0, 0, 0, 0.34),
+                        rgba(0, 0, 0, 0.34) 6px,
+                        transparent 6px,
+                        transparent 11px
+                    ),
+                    repeating-linear-gradient(
+                        90deg,
+                        rgba(0, 0, 0, 0.34),
+                        rgba(0, 0, 0, 0.34) 6px,
+                        transparent 6px,
+                        transparent 11px
+                    ),
+                    repeating-linear-gradient(
+                        180deg,
+                        rgba(0, 0, 0, 0.34),
+                        rgba(0, 0, 0, 0.34) 6px,
+                        transparent 6px,
+                        transparent 11px
+                    );
+
+                background-position:
+                    left top,
+                    right top,
+                    left bottom,
+                    left top;
+
+                background-repeat:
+                    repeat-x,
+                    repeat-y,
+                    repeat-x,
+                    repeat-y;
+
+                background-size:
+                    100% 2px,
+                    2px 100%,
+                    100% 2px,
+                    2px 100%;
+
+                transition: 0.3s;
+
+                &:hover {
+                    transform: translateY(-3px);
+                }
+
+                .project-create-btn {
+                    text-align: center;
+                }
+
+                img,
+                .project-create-btn-img {
+                    display: block;
+
+                    width: 80px;
+                    height: auto;
+
+                    margin: 0 auto 18px;
+
+                    transition: 0.3s;
+                }
+
+                &:hover {
+                    img,
+                    .project-create-btn-img {
+                        transform: scale(1.1);
+                    }
+                }
+
+                .project-create-msg {
+                    margin: 0;
+
+                    color: #21312a;
+                    font-family: "Klee One", cursive;
+                    font-size: 18px;
+                    font-weight: 500;
+                    text-align: center;
+
+                    transition: 0.3s;
+                }
+
+                &:hover {
+                    .project-create-msg {
+                        color: #4d866e;
+                    }
+                }
+            }
+
+            // ==============================================================================
+            // 検索結果なしメッセージ
+            // ==============================================================================
+            .no-project-message {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                width: 360px;
+                min-height: 210px;
+
+                margin: 0;
+                padding: 28px;
+
+                box-sizing: border-box;
+
+                border-radius: 5px;
+
+                background-color: rgba(240, 240, 240, 0.55);
+
+                color: #3e3e3e;
+                font-size: 16px;
+                font-weight: 600;
+                text-align: center;
+
+                filter: drop-shadow(3px 3px 0 rgba(239, 239, 239, 0.56));
+            }
+
+            // ==============================================================================
+            // プロジェクトカード
+            // ==============================================================================
+            .project-card {
+                position: relative;
+
+                width: 360px;
+                min-height: 210px;
+
+                box-sizing: border-box;
+
+                font-family: "Noto Serif JP", serif;
+                font-weight: 600;
+
+                .project-card-link {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    z-index: 5;
+
+                    padding: 8px 32px;
+
+                    border-radius: 3px;
+                    border: 2px solid transparent;
+
+                    background-color: #21312a;
+
+                    color: #fff;
+                    font-weight: 300;
+                    text-decoration: none;
+
+                    filter: drop-shadow(3px 3px 1px rgba(192, 192, 192, 0.63));
+
+                    transition: 0.3s;
+
+                    &:hover {
+                        border: 2px solid #21312a;
+
+                        background-color: rgba(237, 237, 237, 0.82);
+
+                        color: #21312a;
+                    }
+                }
+
+                .project-card-inner {
+                    width: 100%;
+                    min-height: 170px;
+
+                    margin-top: 28px;
+
+                    padding: 28px 36px 24px;
+
+                    box-sizing: border-box;
+
+                    border: 2px solid rgba(245, 245, 245, 0.73);
+                    border-radius: 5px;
+
+                    background-color: rgba(240, 240, 240, 0.55);
+
+                    filter: drop-shadow(3px 3px 0 rgba(239, 239, 239, 0.56));
+                }
+
+                .project-card-title {
+                    margin: 12px 0 16px;
+
+                    color: #333;
+                    font-size: 24px;
+                    font-weight: 700;
+                    line-height: 1.45;
+
+                    word-break: keep-all;
+                    overflow-wrap: anywhere;
+                }
+
+                .project-card-overview {
+                    margin: 0 0 22px;
+
+                    color: #333;
+                    font-size: 16px;
+                    font-weight: 500;
+                    line-height: 1.7;
+
+                    word-break: keep-all;
+                    overflow-wrap: anywhere;
+                }
+
+                .project-card-date {
+                    margin: 0;
+
+                    color: #333;
+                    font-size: 16px;
+                    font-weight: 500;
+                    line-height: 1.5;
+                }
+            }
+        }
+    }
+}

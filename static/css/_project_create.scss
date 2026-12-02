@@ -1,0 +1,263 @@
+// ==========================================================================================
+// プロジェクト登録画面
+// ==========================================================================================
+
+.project-create-page {
+    font-family: "Noto Serif JP", serif;
+    color: #3e3e3e;
+
+    height: 100vh;
+    overflow-y: hidden;
+
+    position: relative;
+
+    // ======================================================================================
+    // メインエリア
+    // ======================================================================================
+    .project-create-main {
+        display: flex;
+
+        min-height: 100vh;
+        padding-top: 100px;
+
+        box-sizing: border-box;
+
+        // ==================================================================================
+        // 左側：画面タイトル・背景画像
+        // ==================================================================================
+        .page-title-section {
+            width: 45vw;
+            height: calc(100vh - 100px);
+
+            position: relative;
+            top: 0;
+            left: 50px;
+
+            background-image:
+                linear-gradient(
+                    rgba(255, 255, 255, 0.5),
+                    rgba(255, 255, 255, 0.5)
+                ),
+                url("../images/project-create-left-bg.png");
+            background-blend-mode: lighten;
+            background-repeat: no-repeat;
+            background-size: 88% auto;
+            background-position: left bottom;
+
+            h1 {
+                position: absolute;
+                top: -30px;
+                left: 80px;
+
+                margin: 0;
+                
+                font-size: 44px;
+                color: #463f41;
+                font-family: "Noto Serif JP", serif;
+                font-weight: 900;
+                opacity: 0.9;
+            }
+        }
+
+        // ==================================================================================
+        // 右側：プロジェクト登録フォーム
+        // ==================================================================================
+        #project-form {
+            position: absolute;
+            top: 120px;
+            right: 100px;
+
+            width: 560px;
+            height: calc(100vh - 170px);
+
+            padding: 48px 56px 120px;
+
+            box-sizing: border-box;
+            border-radius: 18px;
+
+            color: #fff;
+
+            background: linear-gradient(
+                145deg,
+                rgba(62, 62, 62, 0.94),
+                rgba(38, 38, 38, 0.94)
+            );
+
+            border: 1px solid rgba(255, 255, 255, 0.18);
+
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+            // ==============================================================================
+            // フォームタイトル
+            // ==============================================================================
+            h2 {
+                margin: 0 0 34px;
+
+                color: #fff;
+                font-size: 34px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-align: center;
+            }
+
+            // ==============================================================================
+            // 入力項目
+            // ==============================================================================
+            .form-field {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+
+                margin-bottom: 28px;
+            }
+
+            label {
+                color: #fff;
+                font-family: "Noto Serif JP", serif;
+                font-size: 16px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+
+                span {
+                    margin-left: 6px;
+
+                    color: rgba(255, 255, 255, 0.51);
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+            }
+
+            input,
+            textarea {
+                width: 100%;
+
+                padding: 13px 16px;
+
+                box-sizing: border-box;
+
+                border: 1px solid rgba(255, 255, 255, 0.45);
+                border-radius: 8px;
+                outline: none;
+
+                background-color: rgba(255, 255, 255, 0.08);
+
+                color: #fff;
+                font-family: "Noto Serif JP", serif;
+                font-size: 15px;
+                line-height: 1.7;
+
+                transition: 0.2s;
+
+                &::placeholder {
+                    color: rgba(255, 255, 255, 0.72);
+                }
+
+                &:focus {
+                    border-color: rgba(255, 255, 255, 0.95);
+                    background-color: rgba(255, 255, 255, 0.14);
+
+                    box-shadow:
+                        0 0 0 3px rgba(255, 255, 255, 0.12),
+                        0 6px 16px rgba(0, 0, 0, 0.16);
+                }
+            }
+
+            textarea {
+                min-height: 130px;
+                resize: vertical;
+            }
+
+            // ==============================================================================
+            // 登録メッセージ
+            // ------------------------------------------------------------------------------
+            // absoluteで固定しているため、文字が入ってもボタン位置に影響しない。
+            // ==============================================================================
+            #form-message {
+                position: absolute;
+                left: 56px;
+                right: 56px;
+                bottom: 84px;
+
+                height: 24px;
+                line-height: 24px;
+
+                margin: 0;
+
+                color: #fff;
+                font-size: 14px;
+                font-weight: 700;
+                text-align: center;
+                letter-spacing: 0.04em;
+            }
+
+            // ==============================================================================
+            // 操作ボタン
+            // ------------------------------------------------------------------------------
+            // フォーム下部に固定。
+            // メッセージ表示による押し下げを防ぐ。
+            // ==============================================================================
+            .form-actions {
+                position: absolute;
+                left: 56px;
+                right: 56px;
+                bottom: 22px;
+
+                display: flex;
+                justify-content: center;
+
+                margin: 0;
+
+                button {
+                    appearance: none;
+                    -webkit-appearance: none;
+
+                    width: 68%;
+                    min-width: 240px;
+
+                    margin: 0;
+                    padding: 12px 28px;
+
+                    border: none;
+                    border-radius: 999px;
+
+                    background-color: rgba(255, 255, 255, 0.96);
+                    color: #333;
+
+                    font-family: "Noto Serif JP", serif;
+                    font-size: 15px;
+                    font-weight: 700;
+                    letter-spacing: 0.08em;
+                    text-align: center;
+
+                    cursor: pointer;
+
+                    box-shadow:
+                        0 5px 14px rgba(0, 0, 0, 0.22),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+                    transition: 0.2s;
+                    position: absolute;
+                    right: 50px;
+                    bottom: 0;
+                    &:hover {
+                        transform: translateY(-2px);
+                        background-color: #fff;
+
+                        box-shadow:
+                            0 8px 20px rgba(0, 0, 0, 0.28),
+                            inset 0 1px 0 rgba(255, 255, 255, 1);
+                    }
+
+                    &:active {
+                        transform: translateY(0);
+
+                        box-shadow:
+                            0 3px 8px rgba(0, 0, 0, 0.22);
+                    }
+                }
+            }
+        }
+    }
+}

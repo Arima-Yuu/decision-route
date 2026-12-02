@@ -1,0 +1,33 @@
+@charset "UTF-8";
+
+// 以下、モジュールを読み込み
+//==================================================================
+// 【システムのページ全体】
+@use "_page.scss";
+
+// 【ヘッダー】
+@use "_header.scss";
+
+// 【ホーム画面】
+@use "_home.scss";
+
+// 【プロジェクト一覧画面】
+@use "_projects.scss";
+
+// 【プロジェクト登録画面】
+@use "_project_create.scss";
+
+// 【プロジェクト詳細画面】
+@use "_project_detail.scss";
+
+// 【判断ログ一覧画面】
+@use "_decision_logs.scss";
+
+// 【判断ログ登録画面】
+@use "_decision_log_create.scss";
+
+// 【判断ログ詳細画面】
+@use "_decision_log_detail.scss";
+
+// 【判断航路マップ画面】
+@use "_decision_route_map.scss";

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- 文字コードをUTF-8に設定する -->
+    <meta charset="UTF-8">
+
+    <!-- スマホやPCなど、画面幅に合わせて表示しやすくする設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ブラウザのタブに表示されるタイトル -->
+    <title>ホーム | 判断航路</title>
+
+    <!-- css -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    <!-- google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+</head>
+
+<body class="home-page">
+    <div class="home-bg-movie">
+        <video src="/static/video/home-bg-video.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <!-- =========================================================
+        ヘッダー
+        ---------------------------------------------------------
+        他の画面へ移動するための入口をまとめる。
+        画面設計上、判断ログ登録・判断ログ一覧・プロジェクト一覧への
+        遷移ボタンをヘッダー内に配置する。
+    ========================================================== -->
+    <header class="site-header">
+
+        <!-- システム名 -->
+        <a href="/home" class="site-title">
+            <img src="../static/images/header-title-logo.png" alt="判断航路ロゴ画像" width="130px">
+        </a>
+
+        <!-- 画面遷移用ナビゲーション -->
+        <nav class="global-nav">
+
+            <!-- 判断ログ登録画面へのリンク -->
+            <!-- 現時点で登録画面が未作成の場合、このリンク先は後で作る -->
+            <a href="/decision-log-create-page">
+                <img src="../static/images/decision-logs-create-page-link-btn.png" alt="判断ログ登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- 判断ログ一覧画面へのリンク -->
+            <a href="/decision-logs-page">
+                <img src="../static/images/decision-logs-page-link-btn.png" alt="判断ログ一覧画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト登録画面へのリンク -->
+            <a href="/project-create-page">
+                <img src="../static/images/project-create-page-link-btn.png" alt="プロジェクト登録画面リンクボタン" width="150px">
+            </a>
+
+            <!-- プロジェクト一覧画面へのリンク -->
+            <a href="/projects-page">
+                <img src="../static/images/project-page-link-btn.png" alt="プロジェクト一覧画面リンクボタン" width="150px">
+            </a>
+        
+
+        </nav>
+    </header>
+
+
+    <!-- =========================================================
+        メインコンテンツ
+        ---------------------------------------------------------
+        ホーム画面の中心部分。
+        「今日何をするか」をすぐ選べる入口として使う。
+    ========================================================== -->
+    <main class="home-main">
+
+        <!-- -----------------------------------------------------
+            ファーストビュー
+            -----------------------------------------------------
+            ホーム画面の最初に表示する説明エリア。
+            判断航路が何をするシステムかを簡単に伝える。
+        ------------------------------------------------------ -->
+        <section class="home-hero">
+            <p class="home-main-visual">
+                <img src="../static/images/home-main-img.png" alt="ホーム画面メイン画像">
+            </p>
+            
+            <a href="#home-summary" class="read-more">
+                READ MORE
+            </a>
+            
+            <p id="down-point-triangle">▼</p>
+
+            <!-- ホーム画面の見出し -->
+            <p id="home-title">今日も良い判断の記録を残しましょう。航路はあなたが描くものです。</p>
+            
+        </section>
+
+        <!-- -----------------------------------------------------
+            AI判断航路マップ入口
+            -----------------------------------------------------
+            ファーストビューのレイアウトを崩さないように、
+            home-hero の外側に配置する。
+        ------------------------------------------------------ -->
+        <section class="home-ai-route-section fade-in-target">
+            <div class="home-ai-route-map-link">
+                <p class="home-ai-route-map-label">AI MAIN FEATURE</p>
+
+                <h2>AI判断航路マップ</h2>
+
+                <p>
+                    登録された判断ログをAIが分析し、判断の流れを航路として可視化します。
+                </p>
+
+                <a href="/decision-route-map-page">
+                    AI判断航路マップを見る
+                </a>
+            </div>
+        </section>
+
+        <!-- -----------------------------------------------------
+            件数表示エリア
+            -----------------------------------------------------
+            DBから取得した件数を表示する。
+            JavaScriptでAPIを呼び出し、spanの中身を書き換える。
+        ------------------------------------------------------ -->
+        <section id="home-summary" class="home-summary">
+
+            <!-- 件数カード一覧 -->
+            <div class="summary-list">
+
+                <!-- 判断ログ件数 -->
+                <article class="summary-card fade-in-target">
+
+                    <!-- home.js がこのspanに件数を入れる -->
+                    <p><span id="decision-log-count">読み込み中</span></p>
+                    <h3>判断ログ件数</h3> 
+
+                </article>
+
+                <!-- 振り返り対象件数 -->
+                <article class="summary-card fade-in-target">
+
+                    <!-- home.js がこのspanに件数を入れる -->
+                    <p><span id="review-target-count">読み込み中</span></p>
+                    <h3>振り返り対象件数</h3>
+
+                </article>
+
+                <!-- プロジェクト数 -->
+                <article class="summary-card fade-in-target">
+                    <!-- home.js がこのspanに件数を入れる -->
+                    <p><span id="project-count">読み込み中</span></p>
+
+                    <h3>プロジェクト数</h3>
+
+                </article>
+            </div>
+
+            <!-- -----------------------------------------------------
+            直近の判断ログ表示エリア
+            -----------------------------------------------------
+            DBから直近3件の判断ログを取得して表示する。
+            表示項目：
+            ・判断タイトル
+            ・プロジェクト名
+            ・登録日
+            ・納得度
+        ------------------------------------------------------ -->
+            <div class="recent-logs-section fade-in-target">
+
+                <!-- セクション見出し -->
+                <h2>直近の判断ログ</h2>
+
+                <!-- 判断ログ一覧を表示する場所 -->
+                <!-- home.js がこの中に判断ログを追加する -->
+                <div id="recent-decision-logs" class="recent-decision-logs">
+                    <p>読み込み中...</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ホーム画面用JavaScriptを読み込む -->
+    <!-- DBから取得したデータを画面に表示する処理を書く -->
+    <script src="/static/js/home.js?v=20260601" charset="UTF-8"></script>
+</body>
+</html>
